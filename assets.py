@@ -15,10 +15,15 @@ import zlib
 
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
-ICON_WORK = os.path.join(ASSET_DIR, "kaiju_work.png")
-ICON_BREAK = os.path.join(ASSET_DIR, "kaiju_break.png")
+# ICON_WORK = os.path.join(ASSET_DIR, "kaiju_work.png")
+# ICON_BREAK = os.path.join(ASSET_DIR, "kaiju_break.png")
+
+ICON_WORK = os.path.join(ASSET_DIR, "goji_work.png")
+ICON_BREAK = os.path.join(ASSET_DIR, "goji_break.png")
+
 SOUND_ROAR = os.path.join(ASSET_DIR, "roar.wav")
-SOUND_JINGLE = os.path.join(ASSET_DIR, "jingle.wav")
+# SOUND_JINGLE = os.path.join(ASSET_DIR, "jingle.wav")
+SOUND_JINGLE = os.path.join(ASSET_DIR, "godzilla-horns.mp3")
 
 # ---------------------------------------------------------------------------
 # Pixel art

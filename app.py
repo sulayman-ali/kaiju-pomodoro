@@ -1,5 +1,5 @@
 """
-app.py: Kaiju Pomodoro, a menu bar timer starring Chomp the 8-bit kaiju.
+app.py: Kaiju Pomodoro, a menu bar timer starring Goji the 8-bit kaiju.
 
 How it works, in one paragraph:
 rumps gives us a menu bar item. A rumps.Timer calls `tick()` once per second.
@@ -107,13 +107,13 @@ class KaijuPomodoro(rumps.App):
             if finished:
                 self.cities_stomped += 1
                 play(SOUND_ROAR)
-                notify("RAAAWR! City stomped.", f"Take a {BREAK_MINUTES} minute nap, Chomp.")
+                notify("RAAAWR! City stomped.", f"Take a {BREAK_MINUTES} minute nap, Goji.")
             self.mode = "break"
             self.remaining = BREAK_MINUTES * 60
         else:
             if finished:
                 play(SOUND_JINGLE)
-                notify("Chomp is awake!", f"Back to stomping for {WORK_MINUTES} minutes.")
+                notify("Goji is awake!", f"Back to stomping for {WORK_MINUTES} minutes.")
             self.mode = "work"
             self.remaining = WORK_MINUTES * 60
 

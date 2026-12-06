@@ -17,5 +17,5 @@ if [ "$1" = "--debug" ]; then
   .venv/bin/python app.py
 else
   nohup .venv/bin/python app.py >/dev/null 2>&1 &
-  echo "Chomp is in your menu bar. Quit it from its menu."
+  echo "Goji is in your menu bar. Quit it from its menu."
 fi

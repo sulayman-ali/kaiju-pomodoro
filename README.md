@@ -1,5 +1,9 @@
 # Kaiju Pomodoro
 
+<p align="center">
+  <img src="assets/goji_break_large.jpg" alt="Goji in a party hat, celebrating a break" width="320">
+</p>
+
 A tiny macOS menu bar Pomodoro timer starring Goji, an 8-bit kaiju.
 25 minutes of stomping, 5 minutes of napping.
 

@@ -36,17 +36,17 @@ When a break ends you get a rising jingle.
 | File | What it does |
 | --- | --- |
 | `app.py` | The menu bar app and timer logic (about 130 lines) |
-| `assets.py` | Draws the pixel art from text grids and synthesizes the 8-bit sounds |
+| `assets.py` | Points at the icons and sounds, and synthesizes fallback 8-bit sounds |
 | `run.sh` | Sets up the environment and launches the app |
-| `assets/` | Generated PNG icons and WAV sounds (created automatically) |
+| `assets/` | Goji's PNG icons, recorded sounds and fallback WAVs |
 
 ## Customizing
 
 - **Durations**: change `WORK_MINUTES`, `BREAK_MINUTES` at the top of `app.py`.
 - **Stop auto-starting**: set `AUTO_START_NEXT = False`.
-- **Redraw Goji**: edit `SPRITE_WORK` / `SPRITE_BREAK` in `assets.py` (each
-  character is a pixel; colors are in `PALETTE`), then run
-  `.venv/bin/python assets.py` and restart the app.
+- **Change Goji's look**: replace `assets/goji_work.png` (work) or
+  `assets/goji_break.png` (break) with your own 40x40 PNG (transparent
+  background works best) and restart the app.
 
 ## Launch at login (optional)
 

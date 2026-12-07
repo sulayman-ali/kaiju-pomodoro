@@ -1,114 +1,33 @@
 """
-assets.py: builds the 8-bit art and chiptune sounds using only the standard library.
+assets.py: where Goji's art and sounds live.
 
-Nothing here is downloaded. The sprites are drawn as text grids below, and the
-sounds are generated as square waves (the classic NES/Game Boy sound).
-Run `python3 assets.py` to rebuild everything in ./assets.
+The menu bar icons (goji_work.png, goji_break.png) and Goji's recorded roar
+and horns are bundled in ./assets. This file only points at them, plus it can
+synthesize chiptune fallback sounds (square waves, the classic NES/Game Boy
+sound) using only the standard library.
+Run `python3 assets.py` to rebuild the fallback sounds.
 """
 
-import math
 import os
 import random
-import struct
 import wave
-import zlib
 
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
-
-# ICON_WORK = os.path.join(ASSET_DIR, "kaiju_work.png")
-# ICON_BREAK = os.path.join(ASSET_DIR, "kaiju_break.png")
 
 ICON_WORK = os.path.join(ASSET_DIR, "goji_work.png")
 ICON_BREAK = os.path.join(ASSET_DIR, "goji_break.png")
 
-# SOUND_ROAR = os.path.join(ASSET_DIR, "roar.wav")
-SOUND_ROAR = os.path.join(ASSET_DIR, "goji-roar.wav")
-# SOUND_JINGLE = os.path.join(ASSET_DIR, "jingle.wav")
-SOUND_JINGLE = os.path.join(ASSET_DIR, "godzilla-horns.mp3")
+# Synthesized chiptune sounds, always rebuildable from code below.
+SYNTH_ROAR = os.path.join(ASSET_DIR, "roar.wav")
+SYNTH_JINGLE = os.path.join(ASSET_DIR, "jingle.wav")
 
-# ---------------------------------------------------------------------------
-# Pixel art
-# ---------------------------------------------------------------------------
-# Each character is one pixel. "." means transparent.
-PALETTE = {
-    ".": (0, 0, 0, 0),
-    "K": (27, 27, 47, 255),     # outline
-    "P": (123, 79, 214, 255),   # purple body
-    "O": (255, 159, 28, 255),   # orange horns
-    "W": (255, 255, 255, 255),  # eyes and teeth
-    "R": (215, 38, 61, 255),    # mouth
-}
+# Goji's recorded sounds. These are real audio files, never overwritten here;
+# if one goes missing the app falls back to the synthesized version.
+RECORDED_ROAR = os.path.join(ASSET_DIR, "goji-roar.wav")
+RECORDED_JINGLE = os.path.join(ASSET_DIR, "godzilla-horns.mp3")
 
-# Chomp, our kaiju, mid-roar (shown while you work)
-SPRITE_WORK = [
-    "...O........O...",
-    "..OO........OO..",
-    "...KKKKKKKKKK...",
-    "..KPPPPPPPPPPK..",
-    ".KPPWWWPPWWWPPK.",
-    ".KPPWKWPPWKWPPK.",
-    ".KPPWWWPPWWWPPK.",
-    ".KPPPPPPPPPPPPK.",
-    ".KPKKKKKKKKKKPK.",
-    ".KPKWRWRWRWRKPK.",
-    ".KPKRRRRRRRRKPK.",
-    ".KPKKKKKKKKKKPK.",
-    ".KPPPPPPPPPPPPK.",
-    "..KPPPPPPPPPPK..",
-    "..KPPK....KPPK..",
-    "..KKKK....KKKK..",
-]
-
-# Chomp napping (shown during breaks)
-SPRITE_BREAK = [
-    "...O........O...",
-    "..OO........OO..",
-    "...KKKKKKKKKK...",
-    "..KPPPPPPPPPPK..",
-    ".KPPPPPPPPPPPPK.",
-    ".KPPKKKPPKKKPPK.",
-    ".KPPPPPPPPPPPPK.",
-    ".KPPPPPPPPPPPPK.",
-    ".KPPPPPPPPPPPPK.",
-    ".KPPPPKKKKPPPPK.",
-    ".KPPPPPPPPPPPPK.",
-    ".KPPPPPPPPPPPPK.",
-    ".KPPPPPPPPPPPPK.",
-    "..KPPPPPPPPPPK..",
-    "..KPPK....KPPK..",
-    "..KKKK....KKKK..",
-]
-
-
-def write_png(path, sprite, scale=2, pad=2):
-    """Turn a text-grid sprite into a PNG file.
-
-    The menu bar shows icons at 20x20 points, which is 40x40 real pixels on a
-    Retina screen. A 16x16 sprite + 2px padding = 20, times scale 2 = 40, so
-    every sprite pixel maps to a crisp 2x2 block with no blurring.
-    """
-    grid = ["." * (len(sprite[0]) + 2 * pad)] * pad
-    grid += ["." * pad + row + "." * pad for row in sprite]
-    grid += ["." * (len(sprite[0]) + 2 * pad)] * pad
-
-    width, height = len(grid[0]) * scale, len(grid) * scale
-    raw = bytearray()
-    for row in grid:
-        line = bytearray([0])  # PNG filter byte: 0 = none
-        for ch in row:
-            line += bytes(PALETTE[ch]) * scale
-        raw += bytes(line) * scale
-
-    def chunk(kind, data):
-        body = kind + data
-        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
-
-    png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
-    png += chunk(b"IEND", b"")
-    with open(path, "wb") as f:
-        f.write(png)
+SOUND_ROAR = RECORDED_ROAR if os.path.exists(RECORDED_ROAR) else SYNTH_ROAR
+SOUND_JINGLE = RECORDED_JINGLE if os.path.exists(RECORDED_JINGLE) else SYNTH_JINGLE
 
 
 # ---------------------------------------------------------------------------
@@ -165,13 +84,11 @@ def make_jingle():
 
 
 def ensure_assets(force=False):
-    """Create any missing asset files. Called by app.py on startup."""
+    """Create any missing fallback sounds. Called by app.py on startup."""
     os.makedirs(ASSET_DIR, exist_ok=True)
     jobs = [
-        (ICON_WORK, lambda p: write_png(p, SPRITE_WORK)),
-        (ICON_BREAK, lambda p: write_png(p, SPRITE_BREAK)),
-        (SOUND_ROAR, lambda p: write_wav(p, make_roar())),
-        (SOUND_JINGLE, lambda p: write_wav(p, make_jingle())),
+        (SYNTH_ROAR, lambda p: write_wav(p, make_roar())),
+        (SYNTH_JINGLE, lambda p: write_wav(p, make_jingle())),
     ]
     for path, build in jobs:
         if force or not os.path.exists(path):
@@ -180,4 +97,4 @@ def ensure_assets(force=False):
 
 if __name__ == "__main__":
     ensure_assets(force=True)
-    print(f"Assets written to {ASSET_DIR}")
+    print(f"Fallback sounds written to {ASSET_DIR}")

@@ -127,7 +127,7 @@ class KaijuPomodoro(rumps.App):
         self.title = clock if self.running else f"{clock} ⏸"
         self.icon = ICON_WORK if self.mode == "work" else ICON_BREAK
         self.start_item.title = "Pause" if self.running else "Start"
-        self.mode_item.title = "Mode: Stomping" if self.mode == "work" else "Mode: Napping"
+        self.mode_item.title = "Mode: Stomping" if self.mode == "work" else "Mode: Breaky"
         self.counter_item.title = f"Cities stomped: {self.cities_stomped}"
 
 

@@ -1,7 +1,7 @@
 """
 app.py: Kaiju Pomodoro, a menu bar timer starring Goji the 8-bit kaiju.
 
-How it works, in one paragraph:
+How it works:
 rumps gives us a menu bar item. A rumps.Timer calls `tick()` once per second.
 If the timer is running, we subtract one second; when it hits zero we play a
 sound, show a notification, and flip between "work" and "break" mode.

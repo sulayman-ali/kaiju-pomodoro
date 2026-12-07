@@ -104,7 +104,7 @@ class KaijuPomodoro(rumps.App):
     def next_mode(self, finished):
         """Switch work -> break or break -> work."""
         if self.mode == "work":
-            if finished: 
+            if finished:
                 self.cities_stomped += 1
                 play(SOUND_JINGLE)
                 notify("RAAAWR! City stomped.", f"Take a {BREAK_MINUTES} minute nap, Goji.")
@@ -112,7 +112,7 @@ class KaijuPomodoro(rumps.App):
             self.remaining = BREAK_MINUTES * 60
         else:
             if finished:
-                play(SOUND_RAWR)
+                play(SOUND_ROAR)
                 notify("Goji is awake!", f"Back to stomping for {WORK_MINUTES} minutes.")
             self.mode = "work"
             self.remaining = WORK_MINUTES * 60

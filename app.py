@@ -29,6 +29,14 @@ try:
 except Exception:
     pass
 
+# use monospaced digits so the menu bar never shifts 
+try:
+    from AppKit import NSAttributedString, NSFont, NSFontAttributeName
+
+    _size = NSFont.menuBarFontOfSize_(0).pointSize()
+    CLOCK_FONT = NSFont.monospacedDigitSystemFontOfSize_weight_(_size, 0.0)
+except Exception:
+    CLOCK_FONT = None
 
 def play(sound_path):
     """Play a sound without freezing the app (afplay ships with macOS)."""
@@ -94,6 +102,7 @@ class KaijuPomodoro(rumps.App):
     # ---- Timer logic ---------------------------------------------------------
     def tick(self, _timer):
         if not self.running:
+            self.apply_clock_font()
             return
         self.remaining -= 1
         if self.remaining <= 0:
@@ -112,19 +121,32 @@ class KaijuPomodoro(rumps.App):
             self.remaining = BREAK_MINUTES * 60
         else:
             if finished:
-                play(SOUND_ROAR)
+                play(SOUND_RAWR)
                 notify("Goji is awake!", f"Back to stomping for {WORK_MINUTES} minutes.")
             self.mode = "work"
             self.remaining = WORK_MINUTES * 60
 
         self.running = AUTO_START_NEXT and finished
         self.refresh()
+    
+    def apply_clock_font(self):
+        """Redraw menu bar w/ monospaced font"""
+
+        nsapp = getattr(self, "_nsapp", None)
+        if CLOCK_FONT is None or nsapp is None:
+            return 
+        
+        styled = NSAttributedString.alloc().initWithString_attributes_(
+            self.title, {NSFontAttributeName: CLOCK_FONT}
+        )
+        nsapp.nsstatusitem.button().setAttributedTitle_(styled)
 
     # ---- Drawing -------------------------------------------------------------
     def refresh(self):
         minutes, seconds = divmod(self.remaining, 60)
         clock = f"{minutes:02d}:{seconds:02d}"
         self.title = clock if self.running else f"{clock} ⏸"
+        self.apply_clock_font()
         self.icon = ICON_WORK if self.mode == "work" else ICON_BREAK
         self.start_item.title = "Pause" if self.running else "Start"
         self.mode_item.title = "Mode: Stomping" if self.mode == "work" else "Mode: Breaky"

@@ -16,6 +16,7 @@ ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 ICON_WORK = os.path.join(ASSET_DIR, "goji_work.png")
 ICON_BREAK = os.path.join(ASSET_DIR, "goji_break.png")
+ICON_SLEEP = os.path.join(ASSET_DIR, "goji_sleep.png")
 
 # Synthesized chiptune sounds, always rebuildable from code below.
 SYNTH_ROAR = os.path.join(ASSET_DIR, "roar.wav")

@@ -121,7 +121,7 @@ class KaijuPomodoro(rumps.App):
             self.remaining = BREAK_MINUTES * 60
         else:
             if finished:
-                play(SOUND_RAWR)
+                play(SOUND_ROAR)
                 notify("Goji is awake!", f"Back to stomping for {WORK_MINUTES} minutes.")
             self.mode = "work"
             self.remaining = WORK_MINUTES * 60
